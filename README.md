@@ -59,7 +59,7 @@ Astrelium recognizes natural language commands for advanced operations:
 1. **Install Ollama**: Download from [ollama.com](https://ollama.com)
 2. **Install Model**: Run `ollama pull gpt-oss:20b` in terminal
 3. **Start Ollama**: Run `ollama serve` or `ollama run gpt-oss:20b`
-4. **Clone Repository**: `git clone https://github.com/your-repo/astrelium.git`
+4. **Clone Repository**: `git clone https://github.com/Hammaduddin561/astrelium.git`
 5. **Install Dependencies**: `cd astrelium && npm install`
 6. **Compile Extension**: `npm run compile`
 7. **Launch**: Press `F5` in VS Code to start Extension Development Host
@@ -312,7 +312,7 @@ We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.
 
 ### Development Setup
 ```bash
-git clone https://github.com/mdhammaduddin/astrelium.git
+git clone https://github.com/Hammaduddin561/astrelium.git
 cd astrelium
 npm install
 npm run compile
