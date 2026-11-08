@@ -1,7 +1,8 @@
 {
   "name": "astrelium",
   "displayName": "Astrelium",
-  "version": "0.0.1",
+  "description": "A powerful, intelligent multi-provider coding assistant for VS Code. Supports local models (Ollama, LM Studio) and cloud providers (OpenAI, Anthropic, Google, Mistral, Groq) with a beautiful chat interface.",
+  "version": "0.1.0",
   "publisher": "mdhammaduddin",
   "repository": {
     "type": "git",
@@ -40,8 +41,140 @@
         "command": "astrelium.openChat",
         "title": "Open Astrelium Chat",
         "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "astrelium.selectProvider",
+        "title": "Astrelium: Select LLM Provider"
+      },
+      {
+        "command": "astrelium.setApiKey",
+        "title": "Astrelium: Set API Key"
+      },
+      {
+        "command": "astrelium.listModels",
+        "title": "Astrelium: List Available Models"
+      },
+      {
+        "command": "astrelium.testConnection",
+        "title": "Astrelium: Test Connection"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Astrelium",
+      "properties": {
+        "astrelium.provider": {
+          "type": "string",
+          "default": "ollama",
+          "enum": ["ollama", "lmstudio", "openai", "anthropic", "google", "mistral", "groq", "custom"],
+          "enumDescriptions": [
+            "Ollama — Local LLM server (free, no API key)",
+            "LM Studio — Local LLM server, OpenAI-compatible (free, no API key)",
+            "OpenAI — GPT-4o, GPT-4o-mini, o1, etc. (API key required)",
+            "Anthropic — Claude Sonnet, Opus, Haiku (API key required)",
+            "Google AI — Gemini 2.0 Flash, Pro, etc. (API key required)",
+            "Mistral AI — Mistral Large, Small, Codestral (API key required)",
+            "Groq — Ultra-fast inference for Llama, Mixtral (API key required)",
+            "Custom — Any OpenAI-compatible API endpoint"
+          ],
+          "description": "Select your LLM provider"
+        },
+        "astrelium.modelName": {
+          "type": "string",
+          "default": "",
+          "description": "Override model name (leave empty to use provider default)"
+        },
+        "astrelium.providers.ollama.endpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama server endpoint URL"
+        },
+        "astrelium.providers.ollama.model": {
+          "type": "string",
+          "default": "llama3.1:8b",
+          "description": "Ollama model name (e.g., llama3.1:8b, codellama:13b, gpt-oss:20b)"
+        },
+        "astrelium.providers.lmstudio.endpoint": {
+          "type": "string",
+          "default": "http://localhost:1234",
+          "description": "LM Studio server endpoint URL"
+        },
+        "astrelium.providers.lmstudio.model": {
+          "type": "string",
+          "default": "",
+          "description": "LM Studio model name (leave empty to auto-detect)"
+        },
+        "astrelium.providers.openai.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI API key (tip: use 'Astrelium: Set API Key' command for secure storage)"
+        },
+        "astrelium.providers.openai.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "OpenAI model (e.g., gpt-4o, gpt-4o-mini, o1-mini)"
+        },
+        "astrelium.providers.openai.endpoint": {
+          "type": "string",
+          "default": "https://api.openai.com",
+          "description": "OpenAI API endpoint (change for Azure or compatible proxies)"
+        },
+        "astrelium.providers.anthropic.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Anthropic API key"
+        },
+        "astrelium.providers.anthropic.model": {
+          "type": "string",
+          "default": "claude-sonnet-4-20250514",
+          "description": "Anthropic model (e.g., claude-sonnet-4-20250514, claude-haiku-4-20250514)"
+        },
+        "astrelium.providers.google.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Google AI API key"
+        },
+        "astrelium.providers.google.model": {
+          "type": "string",
+          "default": "gemini-2.0-flash",
+          "description": "Google AI model (e.g., gemini-2.0-flash, gemini-1.5-pro)"
+        },
+        "astrelium.providers.mistral.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Mistral AI API key"
+        },
+        "astrelium.providers.mistral.model": {
+          "type": "string",
+          "default": "mistral-small-latest",
+          "description": "Mistral model (e.g., mistral-large-latest, codestral-latest)"
+        },
+        "astrelium.providers.groq.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Groq API key"
+        },
+        "astrelium.providers.groq.model": {
+          "type": "string",
+          "default": "llama-3.1-8b-instant",
+          "description": "Groq model (e.g., llama-3.3-70b-versatile, mixtral-8x7b-32768)"
+        },
+        "astrelium.providers.custom.endpoint": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "description": "Custom OpenAI-compatible endpoint URL"
+        },
+        "astrelium.providers.custom.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Custom provider API key (if required)"
+        },
+        "astrelium.providers.custom.model": {
+          "type": "string",
+          "default": "",
+          "description": "Custom provider model name"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
