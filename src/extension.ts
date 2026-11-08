@@ -4,15 +4,24 @@ import * as path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fetch from 'node-fetch';
+import { ProviderManager } from './providers/ProviderManager';
+import { ProviderId, PROVIDER_INFO } from './providers/types';
 
 const execAsync = promisify(exec);
 
 export function activate(context: vscode.ExtensionContext) {
-    const provider = new ChatViewProvider(context.extensionUri);
+    // Initialize the multi-provider manager
+    const providerManager = new ProviderManager(context);
+    providerManager.initialize();
+
+    const provider = new ChatViewProvider(context.extensionUri, providerManager);
     
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(ChatViewProvider.viewType, provider)
     );
+    
+    // Register provider management commands
+    context.subscriptions.push(...providerManager.registerCommands());
     
     // Auto-analyze workspace when files change
     context.subscriptions.push(
@@ -34,6 +43,11 @@ export function activate(context: vscode.ExtensionContext) {
             provider.analyzeWorkspace();
         })
     );
+
+    // Notify webview when provider changes
+    providerManager.onProviderChange((newProviderId) => {
+        provider.notifyProviderChange(newProviderId);
+    });
 }
 
 export function deactivate() {}
@@ -45,9 +59,29 @@ class ChatViewProvider implements vscode.WebviewViewProvider {
     private _workspaceAnalysis: any = {};
     private _projectContext: string = '';
 
-    constructor(private readonly _extensionUri: vscode.Uri) {
+    constructor(
+        private readonly _extensionUri: vscode.Uri,
+        private readonly _providerManager: ProviderManager
+    ) {
         this.loadChatHistory();
         this.analyzeWorkspace();
+    }
+
+    /** Notify webview when provider changes */
+    public notifyProviderChange(providerId: ProviderId): void {
+        if (this._view) {
+            const provider = this._providerManager.getActiveProvider();
+            this._view.webview.postMessage({
+                type: 'providerChanged',
+                provider: {
+                    id: providerId,
+                    name: provider.name,
+                    model: provider.getModel(),
+                    isLocal: provider.isLocal,
+                    requiresApiKey: provider.requiresApiKey,
+                },
+            });
+        }
     }
 
     public resolveWebviewView(
@@ -126,12 +160,8 @@ class ChatViewProvider implements vscode.WebviewViewProvider {
                                 text: '🤔 Analyzing your request...'
                             });
 
-                            const response = await fetch('http://localhost:11434/api/generate', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    model: 'gpt-oss:20b',
-                                    prompt: `You are Astrelium, an intelligent coding assistant. Be concise and helpful.
+                            const response = await this._providerManager.generateResponse(
+                                `You are Astrelium, an intelligent coding assistant. Be concise and helpful.
 
 ${isCodeRequest ? `TASK: Code modification/creation request.
 - Read current file context carefully  
@@ -142,20 +172,17 @@ ${isCodeRequest ? `TASK: Code modification/creation request.
 Context: ${enhancedPrompt}
 
 Respond directly and efficiently.`,
-                                    stream: false,
-                                    options: {
-                                        temperature: 0.2,
-                                        top_p: 0.8,
-                                        num_predict: 512,
-                                        num_ctx: 2048,
-                                        stop: ["User:", "Human:", "\n\n\n"]
-                                    }
-                                })
-                            });
+                                {
+                                    temperature: 0.2,
+                                    topP: 0.8,
+                                    maxTokens: 512,
+                                    contextWindow: 2048,
+                                    stop: ["User:", "Human:", "\n\n\n"]
+                                }
+                            );
 
-                            if (response.ok) {
-                                const data = await response.json() as any;
-                                const reply = data.response || 'No response received';
+                            if (response) {
+                                const reply = response;
                                 
                                 // Save AI response to history
                                 this.addToHistory('assistant', reply);
@@ -170,13 +197,6 @@ Respond directly and efficiently.`,
                                         text: reply 
                                     });
                                 }
-                            } else {
-                                const errorMsg = `❌ Error: ${response.status}. Make sure gpt-oss:20b is running!`;
-                                this.addToHistory('system', errorMsg);
-                                webviewView.webview.postMessage({ 
-                                    type: 'response', 
-                                    text: errorMsg
-                                });
                             }
                         } catch (error) {
                             const errorMsg = `❌ Error: ${error instanceof Error ? error.message : 'Unknown error'}. Make sure Ollama is running!`;
