@@ -4,15 +4,24 @@ import * as path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fetch from 'node-fetch';
+import { ProviderManager } from './providers/ProviderManager';
+import { ProviderId, PROVIDER_INFO } from './providers/types';
 
 const execAsync = promisify(exec);
 
 export function activate(context: vscode.ExtensionContext) {
-    const provider = new ChatViewProvider(context.extensionUri);
+    // Initialize the multi-provider manager
+    const providerManager = new ProviderManager(context);
+    providerManager.initialize();
+
+    const provider = new ChatViewProvider(context.extensionUri, providerManager);
     
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(ChatViewProvider.viewType, provider)
     );
+    
+    // Register provider management commands
+    context.subscriptions.push(...providerManager.registerCommands());
     
     // Auto-analyze workspace when files change
     context.subscriptions.push(
@@ -34,6 +43,11 @@ export function activate(context: vscode.ExtensionContext) {
             provider.analyzeWorkspace();
         })
     );
+
+    // Notify webview when provider changes
+    providerManager.onProviderChange((newProviderId) => {
+        provider.notifyProviderChange(newProviderId);
+    });
 }
 
 export function deactivate() {}
@@ -45,9 +59,29 @@ class ChatViewProvider implements vscode.WebviewViewProvider {
     private _workspaceAnalysis: any = {};
     private _projectContext: string = '';
 
-    constructor(private readonly _extensionUri: vscode.Uri) {
+    constructor(
+        private readonly _extensionUri: vscode.Uri,
+        private readonly _providerManager: ProviderManager
+    ) {
         this.loadChatHistory();
         this.analyzeWorkspace();
+    }
+
+    /** Notify webview when provider changes */
+    public notifyProviderChange(providerId: ProviderId): void {
+        if (this._view) {
+            const provider = this._providerManager.getActiveProvider();
+            this._view.webview.postMessage({
+                type: 'providerChanged',
+                provider: {
+                    id: providerId,
+                    name: provider.name,
+                    model: provider.getModel(),
+                    isLocal: provider.isLocal,
+                    requiresApiKey: provider.requiresApiKey,
+                },
+            });
+        }
     }
 
     public resolveWebviewView(
