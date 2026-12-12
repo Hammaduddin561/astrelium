@@ -1,0 +1,217 @@
+{
+  "name": "astrelium",
+  "displayName": "Astrelium",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "mdhammaduddin",
+  "description": "Astrelium VS Code and Cursor extension",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hammaduddin561/astrelium.git",
+    "directory": "extension"
+  },
+  "icon": "assets/astrelium-mark.png",
+  "engines": {
+    "vscode": "^1.80.0",
+    "node": ">=18"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "vscode.github-authentication"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Astrelium",
+      "properties": {
+        "astrelium.defaultMode": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "ask"
+          ],
+          "enumDescriptions": [
+            "Agent: can read, edit files and run commands",
+            "Ask: answers only, no tools or file changes"
+          ],
+          "default": "agent",
+          "description": "Default chat mode when the Astrelium chat opens."
+        },
+        "astrelium.ollama.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Base URL of your local Ollama server."
+        },
+        "astrelium.ollama.model": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred local Ollama model. Leave empty to auto-pick (coder models first)."
+        },
+        "astrelium.includeEditorContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Send the active file and selected code with each message."
+        },
+        "astrelium.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Model creativity. Lower is more precise."
+        },
+        "astrelium.contextWindow": {
+          "type": "number",
+          "default": 8192,
+          "minimum": 2048,
+          "maximum": 131072,
+          "description": "Context window (num_ctx) requested from Ollama."
+        },
+        "astrelium.maxToolSteps": {
+          "type": "number",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Maximum tool-call rounds per message in Agent mode."
+        },
+        "astrelium.commandTimeoutSeconds": {
+          "type": "number",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 300,
+          "description": "Timeout for commands run by the agent."
+        },
+        "astrelium.autonomous": {
+          "type": "boolean",
+          "default": false,
+          "description": "When on, the agent reads, edits, creates files, and runs commands without asking. When off (default), it shows an inline permission card in chat and waits for Allow / Always allow / Deny."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "astrelium-sidebar",
+          "title": "Astrelium",
+          "icon": "assets/marks/new4-diamond.svg"
+        }
+      ]
+    },
+    "views": {
+      "astrelium-sidebar": [
+        {
+          "type": "webview",
+          "id": "astrelium.chatView",
+          "name": "Astrelium",
+          "when": "true"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "astrelium.openChat",
+        "title": "Open Astrelium Chat",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "astrelium.signIn",
+        "title": "Astrelium: Sign In"
+      },
+      {
+        "command": "astrelium.signOut",
+        "title": "Astrelium: Sign Out"
+      },
+      {
+        "command": "astrelium.setOAuthClients",
+        "title": "Astrelium: Set OAuth Clients"
+      },
+      {
+        "command": "astrelium.githubRepos",
+        "title": "Astrelium: GitHub Repositories",
+        "icon": "$(github)"
+      },
+      {
+        "command": "astrelium.memory",
+        "title": "Astrelium: Memory Layer",
+        "icon": "$(database)"
+      },
+      {
+        "command": "astrelium.skills",
+        "title": "Astrelium: Skills",
+        "icon": "$(extensions)"
+      },
+      {
+        "command": "astrelium.autonomous",
+        "title": "Astrelium: Autonomous Mission",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "astrelium.explainSelection",
+        "title": "Astrelium: Explain This"
+      },
+      {
+        "command": "astrelium.fixSelection",
+        "title": "Astrelium: Fix This"
+      },
+      {
+        "command": "astrelium.testsSelection",
+        "title": "Astrelium: Generate Tests"
+      },
+      {
+        "command": "astrelium.docsSelection",
+        "title": "Astrelium: Add Documentation"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "astrelium.explainSelection",
+          "when": "editorHasSelection",
+          "group": "1_modification@100"
+        },
+        {
+          "command": "astrelium.fixSelection",
+          "when": "editorHasSelection",
+          "group": "1_modification@101"
+        },
+        {
+          "command": "astrelium.testsSelection",
+          "when": "editorHasSelection",
+          "group": "1_modification@102"
+        },
+        {
+          "command": "astrelium.docsSelection",
+          "when": "editorHasSelection",
+          "group": "1_modification@103"
+        }
+      ],
+      "view/title": []
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && node -e \"require('fs').mkdirSync('out/memory',{recursive:true}); require('fs').copyFileSync('src/memory/memory-index.cjs','out/memory/memory-index.cjs')\"",
+    "watch": "tsc -w -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^18.x",
+    "@types/node-fetch": "^2.6.13",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^5.59.1",
+    "@typescript-eslint/parser": "^5.59.1",
+    "@vscode/test-electron": "^2.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^8.39.0",
+    "glob": "^8.1.0",
+    "mocha": "^10.2.0",
+    "typescript": "^5.0.4"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}

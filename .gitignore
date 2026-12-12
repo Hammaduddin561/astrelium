@@ -1,5 +1,20 @@
-out
-dist
-node_modules
-.vscode-test/
+# Extension build output
+extension/out/
+extension/dist/
+extension/node_modules/
+extension/.vscode-test/
+extension/*.vsix
+extension/.agent-test-ws/
+
+# IDE dependencies and build output
+ide/**/node_modules/
+ide/**/dist/
+ide/**/out/
+ide/apps/astrelium-ui/.cache/
+
+# Shared local data
+node_modules/
+.astrelium-memory/
+.mithril-memory/
+.astrelium/
 *.vsix

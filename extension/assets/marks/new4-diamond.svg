@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- 4: Split geometric diamond / comet mark -->
+  <path d="M12 2.2L21.2 11.4L16.6 16L12 11.4L7.4 16L2.8 11.4L12 2.2Z" fill="currentColor"/>
+  <path d="M12 14.4L15.4 17.8L12 21.2L8.6 17.8L12 14.4Z" fill="currentColor"/>
+</svg>
