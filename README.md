@@ -54,9 +54,10 @@ The extension source lives in `extension/`. The `.vscode` folder is editor launc
 ## Screenshots
 
 <p align="center">
-  <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="340" />
+  <img src="extension/assets/astrelium-signin.png" alt="Astrelium sign in" width="220" />
+  <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="220" />
 </p>
-<p align="center"><sub>Chat sidebar: Agent mode, model picker, and composer</sub></p>
+<p align="center"><sub>Sign in &nbsp;&nbsp; Chat sidebar</sub></p>
 
 ## Quick start
 

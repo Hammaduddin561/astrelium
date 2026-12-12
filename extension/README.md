@@ -43,8 +43,10 @@ This folder contains only the extension. The public README is the repository [RE
 ## Screenshots
 
 <p align="center">
-  <img src="assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="340" />
+  <img src="assets/astrelium-signin.png" alt="Astrelium sign in" width="220" />
+  <img src="assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="220" />
 </p>
+<p align="center"><sub>Sign in &nbsp;&nbsp; Chat sidebar</sub></p>
 
 ## Quick start
 
