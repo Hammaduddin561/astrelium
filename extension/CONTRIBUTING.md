@@ -162,7 +162,7 @@ Before submitting:
 
 ## 📄 License
 
-By contributing to Astrelium, you agree that your contributions will be licensed under the Apache License 2.0.
+By contributing to Astrelium, you agree that your contributions will be licensed under the MIT License.
 
 ## 🙏 Recognition
 

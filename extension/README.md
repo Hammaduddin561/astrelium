@@ -1,8 +1,8 @@
 # Astrelium Extension
 
-Astrelium is a VS Code and Cursor extension. It adds a chat sidebar that talks to a local Ollama model, OpenAI, Anthropic, or any OpenAI-compatible provider you add yourself. In Agent mode the model can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
+Astrelium is a coding-agent extension for editors that support the VS Code extension API, including VS Code, Cursor, VSCodium, and Windsurf. It adds a chat sidebar that talks to a local Ollama model, OpenAI, Anthropic, or any OpenAI-compatible provider you add yourself. In Agent mode the model can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
 
-This folder is the extension only. The desktop IDE lives in `../ide`.
+This folder contains only the extension.
 
 ![Astrelium chat](assets/astrelium-screenshot.png)
 
@@ -351,4 +351,4 @@ npm test
 
 ## License
 
-Apache License 2.0. See [LICENSE](../LICENSE).
+MIT License. See [LICENSE](../LICENSE).

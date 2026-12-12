@@ -5,6 +5,7 @@
   "private": true,
   "publisher": "mdhammaduddin",
   "description": "Astrelium VS Code and Cursor extension",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Hammaduddin561/astrelium.git",
