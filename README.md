@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  <strong>Local coding agent for VS Code, Cursor, and compatible editors</strong><br />
+  <strong>Local coding agent for IDEs</strong><br />
   Chat sidebar, Agent and Ask modes, Ollama / OpenAI / Anthropic / custom providers, MCP tools
 </p>
 
@@ -12,7 +12,7 @@
   <a href="https://ollama.com"><img src="https://img.shields.io/badge/LLM-Ollama-111111?style=flat-square" alt="Ollama" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-tools-111111?style=flat-square" alt="MCP" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://code.visualstudio.com/"><img src="https://img.shields.io/badge/VS%20Code%20API-%3E%3D1.80-007ACC?style=flat-square" alt="VS Code API" /></a>
+  <img src="https://img.shields.io/badge/IDE-extension-007ACC?style=flat-square" alt="IDE" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 
 ## Overview
 
-Astrelium is a **local-first** coding agent that lives in the editor sidebar. Pick a model, send a task, and let Agent mode read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without changing the project.
+Astrelium is a **local-first** coding agent that lives in the IDE sidebar. Pick a model, send a task, and let Agent mode read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without changing the project.
 
 | Capability | What you get |
 |---|---|
@@ -43,19 +43,19 @@ Astrelium is a **local-first** coding agent that lives in the editor sidebar. Pi
 | **Memory** | Earlier chats, workspace index, and `SKILL.md` packs injected into the turn |
 | **History** | Closed chats are archived and can be opened again |
 
-The extension source lives in `extension/`. The `.vscode` folder is editor launch config used while developing the extension.
+The extension source lives in `extension/`. The `.vscode` folder is IDE launch config used while developing the extension.
 
 ### Why a sidebar agent
 
 - The model does not touch the workspace directly. Every read, edit, command, and MCP call goes through the extension host.
 - Permission cards stay in the chat. Allow, Always allow in this chat, or Deny.
-- API keys stay in editor secret storage. The chat only learns whether a key is saved.
+- API keys stay in IDE secret storage. The chat only learns whether a key is saved.
 
 ## Screenshots
 
 <p align="center">
-  <img src="extension/assets/astrelium-signin.png" alt="Astrelium sign in" width="220" />
-  <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="220" />
+  <img src="extension/assets/astrelium-signin-frame.png" alt="Astrelium sign in" width="160" height="393" />
+  <img src="extension/assets/astrelium-chat-frame.png" alt="Astrelium chat sidebar" width="160" height="393" />
 </p>
 <p align="center"><sub>Sign in &nbsp;&nbsp; Chat sidebar</sub></p>
 
@@ -67,7 +67,7 @@ The extension source lives in `extension/`. The `.vscode` folder is editor launc
 |---|---|
 | [Node.js 18+](https://nodejs.org/) | Compile the extension |
 | [Ollama](https://ollama.com) or a cloud / custom provider | Local model by default |
-| Editor with the VS Code extension API | VS Code, Cursor, VSCodium, or Windsurf |
+| IDE | Any IDE |
 | Git | Clone the repository |
 
 ### Models
@@ -104,7 +104,7 @@ code --extensionDevelopmentPath=. "C:\path\to\your\project" --new-window
 4. Send a request. In Agent mode, approve the plan or each action when asked.
 5. Use `+` to attach a file, switch to Ask, start a plan or debug prompt, or manage MCP servers.
 
-Editor selection commands: `Astrelium: Explain This`, `Astrelium: Fix This`, `Astrelium: Generate Tests`, `Astrelium: Add Documentation`.
+IDE selection commands: `Astrelium: Explain This`, `Astrelium: Fix This`, `Astrelium: Generate Tests`, `Astrelium: Add Documentation`.
 
 ## Product loop
 
@@ -159,7 +159,7 @@ Astrelium is a TypeScript extension. The sidebar is a webview. The extension hos
 
 ```mermaid
 flowchart TB
-  subgraph Editor
+  subgraph IDE
     UI[Chat sidebar]
     CMD[Commands and settings]
   end
@@ -306,7 +306,7 @@ astrelium/
 | Layer | Tech |
 |---|---|
 | Runtime | Node 18+ and TypeScript |
-| Host | VS Code extension API and webview |
+| Host | IDE extension API and webview |
 | Models | Ollama, OpenAI, Anthropic, custom OpenAI-compatible APIs |
 | Tools | Workspace files, terminal, preview server, MCP |
 | Package | Extension folder `extension/` |

@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  <strong>Local coding agent for VS Code, Cursor, and compatible editors</strong><br />
+  <strong>Local coding agent for IDEs</strong><br />
   Chat sidebar, Agent and Ask modes, Ollama / OpenAI / Anthropic / custom providers, MCP tools
 </p>
 
@@ -28,7 +28,7 @@
 
 ## Overview
 
-Astrelium is a **local-first** coding agent in the editor sidebar. Agent mode can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
+Astrelium is a **local-first** coding agent in the IDE sidebar. Agent mode can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
 
 | Capability | What you get |
 |---|---|
@@ -43,8 +43,8 @@ This folder contains only the extension. The public README is the repository [RE
 ## Screenshots
 
 <p align="center">
-  <img src="assets/astrelium-signin.png" alt="Astrelium sign in" width="220" />
-  <img src="assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="220" />
+  <img src="assets/astrelium-signin-frame.png" alt="Astrelium sign in" width="160" height="393" />
+  <img src="assets/astrelium-chat-frame.png" alt="Astrelium chat sidebar" width="160" height="393" />
 </p>
 <p align="center"><sub>Sign in &nbsp;&nbsp; Chat sidebar</sub></p>
 
@@ -57,14 +57,14 @@ npm run compile
 
 Open this folder and press `F5`.
 
-Requirements: Node 18+, Ollama or another configured provider, and an editor with the VS Code extension API.
+Requirements: Node 18+, Ollama or another configured provider, and an IDE.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  User[Developer] --> Editor[Compatible editor]
-  Editor --> Sidebar[Chat sidebar]
+  User[Developer] --> IDE[IDE]
+  IDE --> Sidebar[Chat sidebar]
   Sidebar --> Runtime[Agent runtime]
   Runtime --> Models[Ollama, OpenAI, Anthropic, custom]
   Runtime --> Workspace[Workspace]
