@@ -1,5 +1,7 @@
 ﻿# Astrelium
 
+![Astrelium Banner](extension/assets/astrelium-banner.jpg)
+
 Astrelium is a coding-agent extension for editors that support the VS Code extension API, including VS Code, Cursor, VSCodium, and Windsurf. It adds a chat sidebar that talks to a local Ollama model, OpenAI, Anthropic, or any OpenAI-compatible provider you add yourself. In Agent mode the model can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
 
 The extension source lives in `extension/`. The `.vscode` folder is only editor launch config for running the extension during development.
