@@ -1,292 +1,90 @@
-﻿# Astrelium
+﻿<h1 align="center">
+  <img src="extension/assets/astrelium-mark.png" alt="" width="72" height="72" align="absmiddle" />
+  Astrelium
+</h1>
 
-![Astrelium Banner](extension/assets/astrelium-banner.jpg)
+<p align="center">
+  <strong>Local coding agent for VS Code, Cursor, and compatible editors</strong><br />
+  Chat sidebar, Agent and Ask modes, Ollama / OpenAI / Anthropic / custom providers, MCP tools
+</p>
 
-Astrelium is a coding-agent extension for editors that support the VS Code extension API, including VS Code, Cursor, VSCodium, and Windsurf. It adds a chat sidebar that talks to a local Ollama model, OpenAI, Anthropic, or any OpenAI-compatible provider you add yourself. In Agent mode the model can read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without tools.
+<p align="center">
+  <a href="https://ollama.com"><img src="https://img.shields.io/badge/LLM-Ollama-111111?style=flat-square" alt="Ollama" /></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-tools-111111?style=flat-square" alt="MCP" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://code.visualstudio.com/"><img src="https://img.shields.io/badge/VS%20Code%20API-%3E%3D1.80-007ACC?style=flat-square" alt="VS Code API" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
+</p>
 
-The extension source lives in `extension/`. The `.vscode` folder is only editor launch config for running the extension during development.
+<p align="center">
+  <a href="#overview"><img src="https://img.shields.io/badge/Overview-111111?style=for-the-badge" alt="Overview" /></a>
+  <a href="#screenshots"><img src="https://img.shields.io/badge/Screenshots-212121?style=for-the-badge" alt="Screenshots" /></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-111111?style=for-the-badge" alt="Quick start" /></a>
+  <a href="#product-loop"><img src="https://img.shields.io/badge/Product%20loop-212121?style=for-the-badge" alt="Product loop" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-111111?style=for-the-badge" alt="Architecture" /></a>
+  <a href="#providers"><img src="https://img.shields.io/badge/Providers-212121?style=for-the-badge" alt="Providers" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-2ea44f?style=for-the-badge" alt="License" /></a>
+</p>
 
-![Astrelium chat](extension/assets/astrelium-screenshot.png)
+<p align="center">
+  <img src="extension/assets/astrelium-banner.jpg" alt="Astrelium banner" />
+</p>
 
-## High-level architecture
+## Overview
 
-```mermaid
-flowchart LR
-    User[Developer] --> IDE[VS Code, Cursor, or compatible editor]
-    IDE --> Sidebar[Astrelium chat sidebar]
-    Sidebar --> Runtime[Agent runtime]
-    Runtime --> Ollama[Local Ollama]
-    Runtime --> Cloud[OpenAI or Anthropic]
-    Runtime --> Custom[Custom OpenAI-compatible provider]
-    Runtime --> Workspace[Open workspace]
-    Runtime --> MCP[MCP servers]
-    Runtime --> Memory[Chat memory and workspace index]
+Astrelium is a **local-first** coding agent that lives in the editor sidebar. Pick a model, send a task, and let Agent mode read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without changing the project.
+
+| Capability | What you get |
+|---|---|
+| **Agent mode** | Reads, edits, commands, and previews, with permission cards unless autonomous mode is on |
+| **Ask mode** | Answers only. No tools and no file changes |
+| **Providers** | Local Ollama, OpenAI, Anthropic, and any OpenAI-compatible custom provider |
+| **MCP** | Add stdio or HTTP MCP servers and let the model call their tools |
+| **Memory** | Earlier chats, workspace index, and `SKILL.md` packs injected into the turn |
+| **History** | Closed chats are archived and can be opened again |
+
+The extension source lives in `extension/`. The `.vscode` folder is editor launch config used while developing the extension.
+
+### Why a sidebar agent
+
+- The model does not touch the workspace directly. Every read, edit, command, and MCP call goes through the extension host.
+- Permission cards stay in the chat. Allow, Always allow in this chat, or Deny.
+- API keys stay in editor secret storage. The chat only learns whether a key is saved.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="100%" valign="top">
+      <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" />
+      <p align="center"><sub>Chat sidebar: Agent mode, model picker, and composer</sub></p>
+    </td>
+  </tr>
+</table>
+
+## Quick start
+
+**Requirements**
+
+| Tool | Notes |
+|---|---|
+| [Node.js 18+](https://nodejs.org/) | Compile the extension |
+| [Ollama](https://ollama.com) or a cloud / custom provider | Local model by default |
+| Editor with the VS Code extension API | VS Code, Cursor, VSCodium, or Windsurf |
+| Git | Clone the repository |
+
+### Models
+
+Pull any local chat model, then pick it in the Astrelium model menu:
+
+```bash
+ollama pull <your-model>
+ollama serve
 ```
 
-The sidebar is a webview. The extension host owns auth, settings, secrets, history, and the agent loop. Models never talk to the workspace directly. Every file read, edit, command, and MCP call goes through the runtime.
+The default Ollama URL is `http://localhost:11434`. Change it with `astrelium.ollama.baseUrl`.
 
-## Components
-
-```mermaid
-flowchart TB
-    Activate[activate] --> Auth[AuthService]
-    Activate --> GitHub[GitHubReposService]
-    Activate --> Skills[SkillsHost]
-    Activate --> MCP[McpManager]
-    Activate --> View[ChatViewProvider]
-    View --> Runtime[AgentRuntime]
-    View --> Auth
-    View --> Skills
-    View --> MCP
-    Runtime --> Memory[ConversationMemory]
-    Runtime --> Index[Workspace memory index]
-    Runtime --> Tools[Built-in tools]
-    Runtime --> MCP
-```
-
-| Part | File | Role |
-| --- | --- | --- |
-| Extension entry | `extension/src/extension.ts` | Activation, commands, chat webview, settings, history |
-| Agent loop | `extension/src/agentRuntime.ts` | Streaming, tool calls, permissions, undo |
-| MCP | `extension/src/mcp/mcpManager.ts` | stdio and HTTP MCP servers |
-| Auth | `extension/src/auth/` | GitHub, Google, Microsoft, and local sign-in |
-| Memory | `extension/src/memory/` | Cross-chat memory and workspace evidence |
-| Skills | `extension/src/skills/` | Bundled, user, and project `SKILL.md` packs |
-| Missions | `extension/src/orchestrator/autonomousUi.ts` | Autonomous mission entry |
-
-## Folder layout
-
-```mermaid
-flowchart TB
-    Repo[astrelium] --> Ext[extension]
-    Repo --> License[LICENSE]
-    Repo --> Readme[README.md]
-    Ext --> Src[src]
-    Ext --> Assets[assets]
-    Ext --> Skills[skills]
-    Ext --> Out[out compiled]
-    Src --> Entry[extension.ts]
-    Src --> Agent[agentRuntime.ts]
-    Src --> AuthDir[auth]
-    Src --> McpDir[mcp]
-    Src --> MemDir[memory]
-    Src --> SkillDir[skills]
-    Src --> Orch[orchestrator]
-    Src --> Tests[test]
-    Assets --> Mark[astrelium-mark.png]
-    Assets --> Diamond[marks/new4-diamond.svg]
-```
-
-## Startup
-
-```mermaid
-sequenceDiagram
-    participant Editor as Editor
-    participant Ext as Extension
-    participant MCP as MCP manager
-    participant View as Chat sidebar
-
-    Editor->>Ext: activate on startup
-    Ext->>Ext: create auth, skills, memory sync
-    Ext->>MCP: connect enabled servers
-    Ext->>View: register webview
-    View->>View: restore chat history
-    View->>Editor: show login or chat
-```
-
-The Activity Bar icon is `extension/assets/marks/new4-diamond.svg`. The chat view keeps its state when the sidebar is hidden.
-
-## Sign-in
-
-```mermaid
-flowchart TD
-    Open[Open Astrelium] --> Signed{Already signed in?}
-    Signed -->|Yes| Chat[Show chat]
-    Signed -->|No| Login[Login screen]
-    Login --> GitHub[Continue with GitHub]
-    Login --> Google[Google]
-    Login --> Microsoft[Microsoft]
-    Login --> Offline[Continue offline]
-    GitHub --> Chat
-    Google --> Chat
-    Microsoft --> Chat
-    Offline --> Chat
-```
-
-GitHub sign-in uses the editor's built-in GitHub authentication prompt. No GitHub client ID is required. Google and Microsoft need client IDs from `Astrelium: Set OAuth Clients`.
-
-## One chat turn
-
-```mermaid
-sequenceDiagram
-    participant User as User
-    participant Chat as Chat sidebar
-    participant Host as Extension host
-    participant Agent as Agent runtime
-    participant Model as Selected model
-
-    User->>Chat: send message
-    Chat->>Host: message with mode, model, effort, images
-    Host->>Agent: runTurn
-    Agent->>Model: stream with tools
-    Model-->>Agent: text and tool calls
-    Agent-->>Chat: thinking, tokens, tool cards
-    Agent-->>Chat: final reply
-```
-
-Ask mode sends the turn with no tools and stops after the reply. Agent mode can loop through tool calls up to `astrelium.maxToolSteps`.
-
-## Agent loop
-
-```mermaid
-flowchart TD
-    Start[User message] --> Mode{Ask mode?}
-    Mode -->|Yes| Answer[Stream answer only]
-    Mode -->|No| Plan{Action request and autonomous off?}
-    Plan -->|Yes| Draft[Draft a plan]
-    Draft --> Approve{User allows the plan?}
-    Approve -->|No| Stop[Stop the turn]
-    Approve -->|Yes| Loop
-    Plan -->|No| Loop[Stream model]
-    Loop --> Calls{Tool calls?}
-    Calls -->|No| Done[Show final reply]
-    Calls -->|Yes| Permit[Permission check]
-    Permit --> Run[Run tool]
-    Run --> Loop
-    Answer --> Done
-```
-
-When `astrelium.autonomous` is off, the first action request shows a plan and waits for one approval. After that, each edit or command still asks unless the user chose Always allow for that chat. When autonomous is on, tools run without those cards.
-
-## Permissions
-
-```mermaid
-flowchart TD
-    Call[Tool call] --> Auto{Autonomous or plan already approved?}
-    Auto -->|Yes, plan path| Run[Run]
-    Auto -->|No| Grant{Always allow for this chat?}
-    Grant -->|Yes| Run
-    Grant -->|No| Card[Permission card]
-    Card --> Allow[Allow]
-    Card --> Always[Always allow in this chat]
-    Card --> Deny[Deny]
-    Allow --> Run
-    Always --> Run
-    Deny --> Explain[Tell the model the action was denied]
-```
-
-Stopping a turn treats unanswered permission cards as denied.
-
-## Providers
-
-```mermaid
-flowchart LR
-    Picker[Model picker] --> Local[Ollama]
-    Picker --> OpenAI[OpenAI]
-    Picker --> Anthropic[Anthropic]
-    Picker --> Custom[Custom provider]
-    Local --> OllamaAPI["Ollama /api/chat"]
-    OpenAI --> OpenAIAPI["OpenAI /chat/completions"]
-    Anthropic --> AnthropicAPI["Anthropic /v1/messages"]
-    Custom --> Compat["Custom base URL /chat/completions"]
-```
-
-Custom providers are saved in settings. API keys stay in editor secret storage. A custom provider can omit the key for a local server such as LM Studio.
-
-Reasoning effort is shown only when the selected model supports it. The runtime maps that choice to Ollama `think`, OpenAI `reasoning_effort`, or Anthropic thinking budgets.
-
-A stream that sends nothing for 3 minutes is stopped with an error instead of leaving the chat on Thinking.
-
-## Built-in tools
-
-```mermaid
-flowchart TB
-    Model[Model] --> Runtime[Agent runtime]
-    Runtime --> MemorySearch[search_memory]
-    Runtime --> List[list_files]
-    Runtime --> Read[read_file]
-    Runtime --> Search[search_files]
-    Runtime --> Write[write_file]
-    Runtime --> Edit[edit_file]
-    Runtime --> Command[run_command]
-    Runtime --> Preview[open_preview]
-    Runtime --> McpTools[MCP tools]
-```
-
-Edits keep an undo snapshot. The chat can reopen the changed file or undo that edit. Commands run in the Astrelium terminal. `open_preview` serves the workspace and opens an HTML file in the browser.
-
-## MCP
-
-```mermaid
-flowchart TD
-    Plus[Composer plus menu] --> McpView[MCP list]
-    McpView --> Toggle[Enable or disable]
-    McpView --> Manage[Manage in Settings]
-    Manage --> Add[Add stdio or HTTP server]
-    Add --> Connect[initialize then tools/list]
-    Connect --> Ready{Connected?}
-    Ready -->|Yes| Expose[Expose tools to the model]
-    Ready -->|No| Error[Show Error and Retry]
-    Expose --> Call[tools/call]
-```
-
-Local servers use a command and arguments. Remote servers use a URL and optional headers. Enabled servers reconnect when the extension starts. Tool names are namespaced as `mcp__server__tool`.
-
-## Memory and skills
-
-```mermaid
-flowchart LR
-    Turn[New turn] --> Prompt[System prompt]
-    Memory[Earlier chats] --> Prompt
-    Index[Workspace index] --> Prompt
-    Skills[Matching skills] --> Prompt
-    Editor[Active file and selection] --> Prompt
-    Prompt --> Model[Selected model]
-```
-
-- Chat memory is shared across chats and stored under the extension global storage.
-- The workspace index lives in `.astrelium-memory/` and refreshes when files change.
-- Skills load from `extension/skills/`, the user skills folder, and `.astrelium/skills/`.
-- Editor context is included when `astrelium.includeEditorContext` is on.
-
-Bundled skills: `code-review`, `debug`, `git-pr`, `memory-grounded`.
-
-## History
-
-```mermaid
-flowchart TD
-    Chat[Open chat tab] --> Messages[Messages in the tab]
-    Messages --> Close[Close the tab]
-    Close --> Archive[Save the thread to history]
-    Archive --> Panel[History panel]
-    Panel --> Restore[Open the saved thread again]
-    Panel --> Clear[Clear history]
-```
-
-History and saved sessions are kept in extension global state. Closing a tab archives that chat. The history panel lists one row per chat, not the full transcript.
-
-## Storage
-
-```mermaid
-flowchart TB
-    Settings[Editor settings] --> Runtime[Runtime]
-    Global[globalState] --> History[Chat history]
-    Global --> Providers[Custom providers]
-    Global --> McpCfg[MCP server configs]
-    Secrets[Secret storage] --> Keys[API keys]
-    GlobalStorage[globalStorage] --> MemFile[Conversation memory]
-    GlobalStorage --> UserSkills[User skills]
-    Workspace[Workspace] --> Index[.astrelium-memory]
-    Workspace --> ProjectSkills[.astrelium/skills]
-```
-
-API keys are never written into the webview settings payload. The chat only learns whether a key is saved.
-
-## Setup
-
-1. Install [Ollama](https://ollama.com) and pull a model, for example `ollama pull gpt-oss:20b`.
-2. Start Ollama. The default URL is `http://localhost:11434`.
-3. Clone the repo and compile the extension:
+### Install from source
 
 ```bash
 git clone https://github.com/Hammaduddin561/astrelium.git
@@ -295,35 +93,231 @@ npm install
 npm run compile
 ```
 
-4. Open the `extension` folder in the editor and press `F5`, or launch:
+Open the `extension` folder and press `F5`, or launch:
 
 ```bash
 code --extensionDevelopmentPath=. "C:\path\to\your\project" --new-window
 ```
 
-Cloud or custom providers are added from the chat Settings panel. Ollama is enough for local use.
-
-## Usage
+### First chat
 
 1. Open the Astrelium icon in the Activity Bar.
 2. Sign in, or continue offline.
-3. Pick Agent or Ask, then pick a model.
+3. Choose **Agent** or **Ask**, then choose a model.
 4. Send a request. In Agent mode, approve the plan or each action when asked.
 5. Use `+` to attach a file, switch to Ask, start a plan or debug prompt, or manage MCP servers.
 
-Editor selection commands:
+Editor selection commands: `Astrelium: Explain This`, `Astrelium: Fix This`, `Astrelium: Generate Tests`, `Astrelium: Add Documentation`.
 
-- `Astrelium: Explain This`
-- `Astrelium: Fix This`
-- `Astrelium: Generate Tests`
-- `Astrelium: Add Documentation`
+## Product loop
 
-Other commands: Sign In, Sign Out, Set OAuth Clients, GitHub Repositories, Memory Layer, Skills, Autonomous Mission.
+```text
+open chat, choose model, send task, approve actions, review edits
+```
+
+```mermaid
+flowchart LR
+  A[Open Astrelium] --> B[Choose Agent or Ask]
+  B --> C[Choose model]
+  C --> D[Send task]
+  D --> E{Ask mode?}
+  E -->|Yes| F[Stream answer]
+  E -->|No| G[Plan and tool loop]
+  G --> H[Permission card]
+  H --> I[Edit, command, or MCP tool]
+  I --> G
+  G --> J[Final reply]
+  F --> J
+```
+
+### Modes
+
+| Mode | Behavior |
+|---|---|
+| **Agent** | Tools are available. Edits and commands ask first unless `astrelium.autonomous` is on |
+| **Ask** | The model answers only. No tools |
+
+```mermaid
+flowchart TD
+  Start[User message] --> Mode{Ask mode?}
+  Mode -->|Yes| Answer[Stream answer only]
+  Mode -->|No| Plan{Action request and autonomous off?}
+  Plan -->|Yes| Draft[Draft a plan]
+  Draft --> Approve{User allows the plan?}
+  Approve -->|No| Stop[Stop the turn]
+  Approve -->|Yes| Loop
+  Plan -->|No| Loop[Stream model]
+  Loop --> Calls{Tool calls?}
+  Calls -->|No| Done[Show final reply]
+  Calls -->|Yes| Run[Run tool]
+  Run --> Loop
+  Answer --> Done
+```
+
+## Architecture
+
+Astrelium is a TypeScript extension. The sidebar is a webview. The extension host owns auth, settings, secrets, history, and the agent loop.
+
+### High-level system
+
+```mermaid
+flowchart TB
+  subgraph Editor
+    UI[Chat sidebar]
+    CMD[Commands and settings]
+  end
+
+  subgraph Host
+    VIEW[ChatViewProvider]
+    AUTH[AuthService]
+    SKILL[SkillsHost]
+    MCP[McpManager]
+    RUN[AgentRuntime]
+  end
+
+  subgraph Models
+    OLL[Ollama]
+    OAI[OpenAI]
+    ANT[Anthropic]
+    CUS[Custom provider]
+  end
+
+  UI --> VIEW
+  CMD --> VIEW
+  VIEW --> AUTH
+  VIEW --> SKILL
+  VIEW --> MCP
+  VIEW --> RUN
+  RUN --> OLL
+  RUN --> OAI
+  RUN --> ANT
+  RUN --> CUS
+  RUN --> MCP
+```
+
+### One chat turn
+
+```mermaid
+sequenceDiagram
+  participant User as User
+  participant Chat as Chat sidebar
+  participant Host as Extension host
+  participant Agent as Agent runtime
+  participant Model as Selected model
+
+  User->>Chat: send message
+  Chat->>Host: mode, model, effort, images
+  Host->>Agent: runTurn
+  Agent->>Model: stream with tools
+  Model-->>Agent: text and tool calls
+  Agent-->>Chat: thinking, tokens, tool cards
+  Agent-->>Chat: final reply
+```
+
+### Layer responsibilities
+
+| Layer | Role |
+|---|---|
+| **Chat sidebar** | Tabs, composer, model picker, permission cards, history |
+| **ChatViewProvider** | Webview messages, settings, history, provider keys |
+| **AgentRuntime** | Streaming, tool loop, permissions, undo |
+| **McpManager** | Connect MCP servers and expose their tools |
+| **SkillsHost** | Bundled, user, and project skills |
+| **ConversationMemory** | Earlier chats and workspace evidence |
+
+## Providers
+
+| Mode | When | Config |
+|---|---|---|
+| **Ollama** | Local / private | `astrelium.ollama.baseUrl` and `astrelium.ollama.model` |
+| **OpenAI** | Cloud OpenAI | API key in Settings |
+| **Anthropic** | Cloud Anthropic | API key in Settings |
+| **Custom** | Any OpenAI-compatible server, including NVIDIA NIM and LM Studio | Name, base URL, model IDs, optional API key |
+
+```mermaid
+flowchart LR
+  Picker[Model picker] --> Local[Ollama]
+  Picker --> OpenAI[OpenAI]
+  Picker --> Anthropic[Anthropic]
+  Picker --> Custom[Custom provider]
+  Local --> OllamaAPI["Ollama /api/chat"]
+  OpenAI --> OpenAIAPI["OpenAI /chat/completions"]
+  Anthropic --> AnthropicAPI["Anthropic /v1/messages"]
+  Custom --> Compat["Custom base URL /chat/completions"]
+```
+
+Reasoning effort appears only when the selected model supports it. A stream that sends nothing for 3 minutes stops with an error.
+
+## MCP
+
+```mermaid
+flowchart TD
+  Plus[Composer plus menu] --> List[MCP list]
+  List --> Toggle[Enable or disable]
+  List --> Manage[Manage in Settings]
+  Manage --> Add[Add stdio or HTTP server]
+  Add --> Connect[initialize then tools/list]
+  Connect --> Ready{Connected?}
+  Ready -->|Yes| Expose[Expose tools to the model]
+  Ready -->|No| Retry[Show Error and Retry]
+  Expose --> Call[tools/call]
+```
+
+Enabled servers reconnect when the extension starts. Tool names are namespaced as `mcp__server__tool`.
+
+## Permissions
+
+```mermaid
+flowchart TD
+  Call[Tool call] --> Auto{Autonomous or plan already approved?}
+  Auto -->|Yes| Run[Run]
+  Auto -->|No| Grant{Always allow for this chat?}
+  Grant -->|Yes| Run
+  Grant -->|No| Card[Permission card]
+  Card --> Allow[Allow]
+  Card --> Always[Always allow in this chat]
+  Card --> Deny[Deny]
+  Allow --> Run
+  Always --> Run
+  Deny --> Explain[Tell the model the action was denied]
+```
+
+Stopping a turn treats unanswered permission cards as denied.
+
+## Project layout
+
+```text
+astrelium/
+├── extension/
+│   ├── src/
+│   │   ├── extension.ts          # Chat sidebar, settings, history
+│   │   ├── agentRuntime.ts       # Streaming, tools, permissions
+│   │   ├── auth/                 # Sign-in and GitHub repos
+│   │   ├── mcp/                  # MCP server manager
+│   │   ├── memory/               # Chat memory and workspace index
+│   │   ├── skills/               # Skill loader
+│   │   └── orchestrator/         # Autonomous mission
+│   ├── skills/                   # Bundled SKILL.md packs
+│   ├── assets/                   # Icon, banner, screenshot
+│   └── package.json
+├── LICENSE
+└── README.md
+```
+
+## Stack
+
+| Layer | Tech |
+|---|---|
+| Runtime | Node 18+ and TypeScript |
+| Host | VS Code extension API and webview |
+| Models | Ollama, OpenAI, Anthropic, custom OpenAI-compatible APIs |
+| Tools | Workspace files, terminal, preview server, MCP |
+| Package | Extension folder `extension/` |
 
 ## Settings
 
 | Setting | Default | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `astrelium.defaultMode` | `agent` | Agent can use tools. Ask only answers. |
 | `astrelium.ollama.baseUrl` | `http://localhost:11434` | Local Ollama URL. |
 | `astrelium.ollama.model` | empty | Preferred local model. Empty means auto-pick. |
@@ -334,30 +328,37 @@ Other commands: Sign In, Sign Out, Set OAuth Clients, GitHub Repositories, Memor
 | `astrelium.commandTimeoutSeconds` | `20` | Timeout for agent commands. |
 | `astrelium.autonomous` | `false` | Run tools without permission cards. |
 
-## Development
-
-```bash
-cd extension
-npm run compile
-npm run watch
-npm test
-```
-
-`npm test` launches the extension tests. Source maps are written next to the compiled files in `extension/out/`.
-
 ## Troubleshooting
 
-**Chat stays on Thinking.** The selected model did not respond. Wait for the 3-minute timeout, or pick a faster model.
+| Symptom | Likely fix |
+|---|---|
+| Chat stays on Thinking | Wait for the 3-minute timeout, or pick a faster model |
+| Ollama errors | Run `ollama serve`, check `ollama list`, confirm `astrelium.ollama.baseUrl` |
+| Custom provider fails | Check base URL, model ID, and API key. Local servers can leave the key empty |
+| MCP server shows Error | Open `+`, then MCP, and click Retry. Check the command is on `PATH` |
+| Extension does not load | Run `npm install` and `npm run compile` in `extension/`, then reload the Extension Development Host |
 
-**Ollama errors.** Confirm `ollama serve` is running and the model appears in `ollama list`. Check `astrelium.ollama.baseUrl`.
+## Contributing
 
-**Custom provider fails.** Confirm the base URL, model ID, and API key. Local servers can leave the key empty.
+1. Fork and branch from `main`
+2. `cd extension && npm install && npm run compile`
+3. Keep extension changes inside `extension/`
+4. Open a PR with what changed and how you tested it
 
-**MCP server shows Error.** Open `+`, then MCP, and click Retry. For a local server, check the command, arguments, and that the command is on `PATH`.
-
-**Extension does not load.** Run `npm install` and `npm run compile` in `extension/`, then reload the Extension Development Host.
+See [extension/CONTRIBUTING.md](extension/CONTRIBUTING.md).
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
-Copyright (c) 2023-2026 Md Hammaduddin.
+This project is licensed under the [MIT License](LICENSE).
+
+```
+MIT License
+
+Copyright (c) 2023-2026 Md Hammaduddin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction...
+
+Full terms: see the LICENSE file in this repository.
+```
