@@ -1,5 +1,5 @@
 ﻿<h1 align="center">
-  <img src="extension/assets/astrelium-mark.png" alt="" width="72" height="72" align="absmiddle" />
+  <img src="extension/assets/astrelium-extension-mark.png" alt="" width="72" height="72" align="absmiddle" />
   Astrelium
 </h1>
 
@@ -53,14 +53,10 @@ The extension source lives in `extension/`. The `.vscode` folder is editor launc
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="100%" valign="top">
-      <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" />
-      <p align="center"><sub>Chat sidebar: Agent mode, model picker, and composer</sub></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="extension/assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="340" />
+</p>
+<p align="center"><sub>Chat sidebar: Agent mode, model picker, and composer</sub></p>
 
 ## Quick start
 

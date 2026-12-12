@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/astrelium-mark.png" alt="" width="72" height="72" align="absmiddle" />
+  <img src="assets/astrelium-extension-mark.png" alt="" width="72" height="72" align="absmiddle" />
   Astrelium
 </h1>
 
@@ -43,7 +43,7 @@ This folder contains only the extension. The public README is the repository [RE
 ## Screenshots
 
 <p align="center">
-  <img src="assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" />
+  <img src="assets/astrelium-screenshot.png" alt="Astrelium chat sidebar" width="340" />
 </p>
 
 ## Quick start

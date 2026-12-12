@@ -90,12 +90,9 @@ export function getLoginFlowHtml(nonce: string, cspSource: string): string {
   <div class="card">
     <div class="brand">
       <div class="mark" aria-hidden>
-        <svg width="42" height="42" viewBox="0 0 512 512" fill="none">
-          <g transform="translate(256 256)" fill="currentColor">
-            <rect x="-150" y="-120" width="300" height="52" rx="16" transform="rotate(-12)"/>
-            <rect x="-118" y="-20" width="236" height="52" rx="16" transform="rotate(-12)"/>
-            <rect x="-86" y="80" width="172" height="52" rx="16" transform="rotate(-12)"/>
-          </g>
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.2L21.2 11.4L16.6 16L12 11.4L7.4 16L2.8 11.4L12 2.2Z" fill="currentColor"/>
+          <path d="M12 14.4L15.4 17.8L12 21.2L8.6 17.8L12 14.4Z" fill="currentColor"/>
         </svg>
       </div>
       <h1>Astrelium</h1>

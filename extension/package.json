@@ -11,7 +11,7 @@
     "url": "https://github.com/Hammaduddin561/astrelium.git",
     "directory": "extension"
   },
-  "icon": "assets/astrelium-mark.png",
+  "icon": "assets/astrelium-extension-mark.png",
   "engines": {
     "vscode": "^1.80.0",
     "node": ">=18"
