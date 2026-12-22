@@ -18,8 +18,7 @@
 
 <p align="center">
   <a href="#overview"><img src="https://img.shields.io/badge/Overview-111111?style=for-the-badge" alt="Overview" /></a>
-  <a href="#screenshots"><img src="https://img.shields.io/badge/Screenshots-212121?style=for-the-badge" alt="Screenshots" /></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-111111?style=for-the-badge" alt="Quick start" /></a>
+    <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-111111?style=for-the-badge" alt="Quick start" /></a>
   <a href="#product-loop"><img src="https://img.shields.io/badge/Product%20loop-212121?style=for-the-badge" alt="Product loop" /></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-111111?style=for-the-badge" alt="Architecture" /></a>
   <a href="#providers"><img src="https://img.shields.io/badge/Providers-212121?style=for-the-badge" alt="Providers" /></a>
@@ -50,14 +49,6 @@ The extension source lives in `extension/`. The `.vscode` folder is IDE launch c
 - The model does not touch the workspace directly. Every read, edit, command, and MCP call goes through the extension host.
 - Permission cards stay in the chat. Allow, Always allow in this chat, or Deny.
 - API keys stay in IDE secret storage. The chat only learns whether a key is saved.
-
-## Screenshots
-
-<p align="center">
-  <img src="extension/assets/astrelium-signin-frame.png" alt="Astrelium sign in" width="160" height="393" />
-  <img src="extension/assets/astrelium-chat-frame.png" alt="Astrelium chat sidebar" width="160" height="393" />
-</p>
-<p align="center"><sub>Sign in &nbsp;&nbsp; Chat sidebar</sub></p>
 
 ## Quick start
 
