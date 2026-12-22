@@ -25,10 +25,6 @@
   <a href="#license"><img src="https://img.shields.io/badge/License-2ea44f?style=for-the-badge" alt="License" /></a>
 </p>
 
-<p align="center">
-  <img src="extension/assets/astrelium-banner.jpg" alt="Astrelium banner" />
-</p>
-
 ## Overview
 
 Astrelium is a **local-first** coding agent that lives in the IDE sidebar. Pick a model, send a task, and let Agent mode read the workspace, edit files, run commands, and call MCP tools. Ask mode answers without changing the project.
